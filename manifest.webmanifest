@@ -1,0 +1,9 @@
+{
+  "name": "FoodLens — дневник питания",
+  "short_name": "FoodLens",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf6f8",
+  "theme_color": "#f8eff7",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

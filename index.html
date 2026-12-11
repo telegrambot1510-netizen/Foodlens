@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8eff7">
+  <meta name="description" content="FoodLens — дневник блюд и продуктов">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>FoodLens</title>
+  <style>
+    :root{--ink:#594b60;--muted:#94849a;--lav:#eaddec;--lav2:#f4ebf4;--green:#e8f1e9;--pink:#fbf6f8;--white:#fff;--line:#eadfe9}
+    *{box-sizing:border-box} body{margin:0;background:var(--pink);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:520px;margin:auto;min-height:100vh;padding:20px 16px 36px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:15px;background:var(--lav);display:grid;place-items:center;font-size:23px}
+    h1{font-size:23px;margin:0} .sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .pill{font-size:11px;background:var(--green);padding:7px 10px;border-radius:20px;color:#57745f}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1}
+    button,.button{border:0;border-radius:14px;padding:13px 15px;background:var(--lav);color:var(--ink);font-weight:650;font-size:14px;cursor:pointer}
+    button.secondary{background:#fff;border:1px solid var(--line)} button.active{background:#d9c8df}
+    .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:17px;margin:13px 0}
+    .tint{background:var(--lav2)} .green{background:var(--green)}
+    h2{font-size:19px;margin:0 0 8px} p{color:var(--muted);font-size:13px;line-height:1.45;margin:5px 0 13px}
+    label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+    input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;font-size:16px;color:var(--ink)}
+    .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+    .result{background:#fbf8fb;border-radius:17px;padding:14px;margin-top:14px}
+    .big{font-size:28px;font-weight:750;margin:4px 0}.macro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .macro div{background:#fff;border-radius:12px;padding:10px;font-size:13px}.macro b{display:block;font-size:17px}
+    .foodrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f0e9f0}
+    .foodrow:last-child{border:0}.small{font-size:12px;color:var(--muted)}
+    .photo{width:100%;max-height:250px;object-fit:cover;border-radius:15px;display:none;margin-top:12px}
+    .hidden{display:none!important}.note{font-size:11px;color:#9b8d9f;line-height:1.4;margin-top:16px}
+    .empty{text-align:center;padding:25px 8px;color:var(--muted);font-size:13px}
+    .delete{background:#fff0f3;color:#a66d80;padding:7px 10px;font-size:12px}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><div class="logo">🥣</div><div><h1>FoodLens</h1><div class="sub">Дневник блюд и продуктов</div></div></div>
+    <span class="pill">первая версия</span>
+  </header>
+
+  <nav class="tabs">
+    <button id="tabAdd" class="active" type="button">Добавить</button>
+    <button id="tabHistory" class="secondary" type="button">История</button>
+  </nav>
+
+  <section id="addView">
+    <div class="card tint">
+      <h2>Добавить по фото 📷</h2>
+      <p>Выбери фотографию блюда. В этой первой версии фото можно прикрепить и посмотреть; автоматическое AI-распознавание подключим отдельным этапом.</p>
+      <label for="photoInput">Фотография блюда</label>
+      <input id="photoInput" type="file" accept="image/*" capture="environment">
+      <img id="photoPreview" class="photo" alt="Предпросмотр блюда">
+    </div>
+
+    <div class="card">
+      <h2>Добавить продукт вручную ✍️</h2>
+      <p>Выбери продукт и введи примерную массу. Значения справочные, на 100 г.</p>
+      <label for="product">Продукт</label>
+      <select id="product"></select>
+      <div class="row">
+        <div><label for="grams">Количество, граммы</label><input id="grams" type="number" inputmode="decimal" min="1" max="3000" value="100"></div>
+        <div><label for="mealType">Приём пищи</label><select id="mealType"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="small">ПРИМЕРНАЯ ПИЩЕВАЯ ЦЕННОСТЬ</div>
+        <div class="big" id="kcal">89 ккал</div>
+        <div class="small" id="productSummary">Банан · 100 г</div>
+        <div class="macro">
+          <div><b id="protein">1.1 г</b>Белки</div>
+          <div><b id="fat">0.3 г</b>Жиры</div>
+          <div><b id="carbs">22.8 г</b>Углеводы</div>
+        </div>
+      </div>
+      <button id="saveBtn" style="width:100%;margin-top:14px" type="button">Сохранить продукт</button>
+    </div>
+    <p class="note">FoodLens — инструмент знакомства с продуктами. Оценки приблизительные и не предназначены для постановки ограничений в питании.</p>
+  </section>
+
+  <section id="historyView" class="hidden">
+    <div class="card">
+      <h2>Моя история 🌷</h2>
+      <p>Записи сохраняются в памяти этого браузера на устройстве.</p>
+      <div id="historyList"></div>
+      <button id="clearBtn" class="secondary" type="button" style="width:100%;margin-top:12px">Очистить историю</button>
+    </div>
+  </section>
+</main>
+<script>
+const foods=[
+ {name:"Банан",k:89,p:1.1,f:.3,c:22.8},{name:"Яблоко",k:52,p:.3,f:.2,c:14},
+ {name:"Овсяные хлопья, сухие",k:370,p:13.5,f:7,c:60},{name:"Рис, варёный",k:130,p:2.7,f:.3,c:28},
+ {name:"Куриная грудка, приготовленная",k:165,p:31,f:3.6,c:0},{name:"Яйцо",k:155,p:13,f:11,c:1.1},
+ {name:"Авокадо",k:160,p:2,f:14.7,c:8.5},{name:"Йогурт натуральный",k:63,p:5,f:3.3,c:4.7},
+ {name:"Картофель, варёный",k:87,p:1.9,f:.1,c:20},{name:"Клубника",k:32,p:.7,f:.3,c:7.7},
+ {name:"Хлеб пшеничный",k:265,p:9,f:3.2,c:49},{name:"Лосось, приготовленный",k:206,p:22,f:12,c:0}
+];
+const $=id=>document.getElementById(id);
+const select=$("product");
+foods.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent=f.name;select.append(o)});
+let history=JSON.parse(localStorage.getItem("foodlens-history")||"[]");
+function values(){const f=foods[+select.value],g=Math.max(0,Number($("grams").value)||0),m=g/100;return {f,g,k:Math.round(f.k*m),p:f.p*m,fa:f.f*m,c:f.c*m}}
+function renderCalc(){const v=values();$("kcal").textContent=v.k+" ккал";$("productSummary").textContent=v.f.name+" · "+v.g+" г";$("protein").textContent=v.p.toFixed(1)+" г";$("fat").textContent=v.fa.toFixed(1)+" г";$("carbs").textContent=v.c.toFixed(1)+" г"}
+select.addEventListener("change",renderCalc);$("grams").addEventListener("input",renderCalc);
+$("saveBtn").addEventListener("click",()=>{const v=values();if(v.g<=0){alert("Укажи количество больше нуля.");return}
+ history.unshift({name:v.f.name,grams:v.g,kcal:v.k,protein:v.p.toFixed(1),fat:v.fa.toFixed(1),carbs:v.c.toFixed(1),meal:$("mealType").value,date:new Date().toLocaleString("ru-RU")});
+ localStorage.setItem("foodlens-history",JSON.stringify(history));renderHistory();show("history")});
+function renderHistory(){const el=$("historyList");el.innerHTML="";if(!history.length){el.innerHTML='<div class="empty">Пока нет записей.<br>Добавь продукт на вкладке «Добавить».</div>';return}
+ history.forEach((r,i)=>{const d=document.createElement("div");d.className="foodrow";const left=document.createElement("div");const title=document.createElement("b");title.textContent=r.name;const meta=document.createElement("div");meta.className="small";meta.textContent=`${r.meal} · ${r.grams} г · ${r.date}`;left.append(title,meta);const right=document.createElement("div");right.style.textAlign="right";const kcal=document.createElement("b");kcal.textContent=r.kcal+" ккал";const del=document.createElement("button");del.className="delete";del.textContent="Удалить";del.addEventListener("click",()=>{history.splice(i,1);localStorage.setItem("foodlens-history",JSON.stringify(history));renderHistory()});right.append(kcal,document.createElement("br"),del);d.append(left,right);el.append(d)})}
+function show(which){const add=which==="add";$("addView").classList.toggle("hidden",!add);$("historyView").classList.toggle("hidden",add);$("tabAdd").className=add?"active":"secondary";$("tabHistory").className=add?"secondary":"active"}
+$("tabAdd").addEventListener("click",()=>show("add"));$("tabHistory").addEventListener("click",()=>{renderHistory();show("history")});
+$("clearBtn").addEventListener("click",()=>{if(confirm("Очистить все записи FoodLens на этом устройстве?")){history=[];localStorage.removeItem("foodlens-history");renderHistory()}});
+$("photoInput").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("photoPreview");img.src=URL.createObjectURL(file);img.style.display="block"});
+renderCalc();renderHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
