@@ -55,7 +55,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px
 <script>
 // Вставьте сюда URL вашего Cloudflare Worker (например, 'https://foodlens-ai.xxx.workers.dev'),
 // чтобы распознавание по фото работало у всех пользователей без ручной настройки:
-const DEFAULT_WORKER_URL = '';
+const DEFAULT_WORKER_URL = 'https://foodlens-ai.telegrambot1510.workers.dev';
 
 const rawCatalog=Array.isArray(window.FOODLENS_CATALOG)?window.FOODLENS_CATALOG:[];
 let meal='';let category='Все';let showLimit=60;let compressedPhoto=null;
@@ -254,5 +254,25 @@ if(p.allergies)document.getElementById('allergies').value=p.allergies;
 if(p.workerUrl)document.getElementById('workerUrl').value=p.workerUrl;
 document.getElementById('catalogCountHint').textContent=rawCatalog.length+'+ продуктов и КБЖУ';
 renderRecent();
+
+(function handleWidgetResult(){
+ const params=new URLSearchParams(location.search);
+ const raw=params.get('ai_json');
+ if(!raw)return;
+ try{
+  const data=JSON.parse(raw);
+  go('scanner');
+  document.getElementById('photoForm').style.display='block';
+  if(data.name)document.getElementById('photoName').value=data.name;
+  if(data.portion_g!=null)document.getElementById('photoPortion').value=data.portion_g;
+  if(data.kcal!=null)document.getElementById('photoKcal').value=data.kcal;
+  if(data.protein!=null)document.getElementById('photoP').value=data.protein;
+  if(data.fat!=null)document.getElementById('photoF').value=data.fat;
+  if(data.carbs!=null)document.getElementById('photoC').value=data.carbs;
+  if(data.ingredients)document.getElementById('photoIngredients').value=data.ingredients;
+  document.getElementById('aiStatus').textContent=data.note?('Из виджета: '+data.note):'Распознано через виджет! Проверь и нажми «Сохранить в дневник».';
+  history.replaceState(null,'',location.pathname);
+ }catch(e){}
+})();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
