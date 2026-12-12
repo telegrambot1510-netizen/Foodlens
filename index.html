@@ -1,122 +1,258 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8eff7">
-  <meta name="description" content="FoodLens — дневник блюд и продуктов">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>FoodLens</title>
-  <style>
-    :root{--ink:#594b60;--muted:#94849a;--lav:#eaddec;--lav2:#f4ebf4;--green:#e8f1e9;--pink:#fbf6f8;--white:#fff;--line:#eadfe9}
-    *{box-sizing:border-box} body{margin:0;background:var(--pink);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    main{max-width:520px;margin:auto;min-height:100vh;padding:20px 16px 36px}
-    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
-    .brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:15px;background:var(--lav);display:grid;place-items:center;font-size:23px}
-    h1{font-size:23px;margin:0} .sub{font-size:12px;color:var(--muted);margin-top:3px}
-    .pill{font-size:11px;background:var(--green);padding:7px 10px;border-radius:20px;color:#57745f}
-    .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1}
-    button,.button{border:0;border-radius:14px;padding:13px 15px;background:var(--lav);color:var(--ink);font-weight:650;font-size:14px;cursor:pointer}
-    button.secondary{background:#fff;border:1px solid var(--line)} button.active{background:#d9c8df}
-    .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:17px;margin:13px 0}
-    .tint{background:var(--lav2)} .green{background:var(--green)}
-    h2{font-size:19px;margin:0 0 8px} p{color:var(--muted);font-size:13px;line-height:1.45;margin:5px 0 13px}
-    label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
-    input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;font-size:16px;color:var(--ink)}
-    .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-    .result{background:#fbf8fb;border-radius:17px;padding:14px;margin-top:14px}
-    .big{font-size:28px;font-weight:750;margin:4px 0}.macro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-    .macro div{background:#fff;border-radius:12px;padding:10px;font-size:13px}.macro b{display:block;font-size:17px}
-    .foodrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f0e9f0}
-    .foodrow:last-child{border:0}.small{font-size:12px;color:var(--muted)}
-    .photo{width:100%;max-height:250px;object-fit:cover;border-radius:15px;display:none;margin-top:12px}
-    .hidden{display:none!important}.note{font-size:11px;color:#9b8d9f;line-height:1.4;margin-top:16px}
-    .empty{text-align:center;padding:25px 8px;color:var(--muted);font-size:13px}
-    .delete{background:#fff0f3;color:#a66d80;padding:7px 10px;font-size:12px}
-  </style>
-</head>
-<body>
-<main>
-  <header>
-    <div class="brand"><div class="logo">🥣</div><div><h1>FoodLens</h1><div class="sub">Дневник блюд и продуктов</div></div></div>
-    <span class="pill">первая версия</span>
-  </header>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf7f0"><title>FoodLens</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f4faf6;--card:#fff;--ink:#263d34;--muted:#75877e;--mint:#bfe8d2;--mint2:#e3f4ea;--deep:#4d9b78;--line:#e4efe8;--lav:#eeeafa;--peach:#fff0e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:680px;margin:auto;padding:18px 15px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 18px}.brand{font-weight:800;font-size:25px;letter-spacing:-.7px}.brand span{color:var(--deep)}.sub{font-size:13px;color:var(--muted);margin:4px 0 0}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #2c60400a}
+.hero{background:linear-gradient(135deg,#dff3e8,#eff8f2)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button{border:0;border-radius:14px;padding:12px 14px;background:var(--mint);color:#254b39;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:#f0f5f1}button.soft{background:var(--mint2)}button:disabled{opacity:.5}
+.bigbtn{display:flex;align-items:center;gap:10px;text-align:left;min-height:72px;padding:13px;background:#fff;border:1px solid var(--line);border-radius:18px;color:var(--ink)}.bigbtn .ico{font-size:23px}.bigbtn small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.screen{display:none}.screen.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3px;background:#ffffffed;border-top:1px solid var(--line);padding:8px 7px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}nav button{background:transparent;flex:1;max-width:140px;padding:10px 4px;font-size:12px;color:var(--muted)}nav button.active{background:var(--mint2);color:#285c43}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;color:var(--ink);font:inherit}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+.chips{display:flex;gap:7px;overflow:auto;padding:2px 0 9px;-webkit-overflow-scrolling:touch}.chips button{white-space:nowrap;background:#fff;border:1px solid var(--line);padding:9px 12px}.chips button.selected{background:var(--mint2);border-color:var(--mint)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.muted{color:var(--muted);font-size:12px}.kbju{color:#37664e;font-size:12px;margin-top:3px}.pill{display:inline-block;background:var(--mint2);border-radius:20px;padding:5px 9px;font-size:11px;color:#37664e}
+.note{background:#f4f8f5;color:var(--muted);border-radius:14px;padding:12px;font-size:12px;line-height:1.45;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:18px}.photo{width:100%;max-height:250px;object-fit:contain;display:none;border-radius:15px;margin-top:10px;background:#f3f8f5}
+.more-btn{width:100%;margin-top:10px}.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+</style></head><body><main>
+<header><div><div class="brand">Food<span>Lens</span> 🌿</div><div class="sub">Еда, идеи и твой дневник</div></div><button class="soft" onclick="go('profile')">👤 Профиль</button></header>
 
-  <nav class="tabs">
-    <button id="tabAdd" class="active" type="button">Добавить</button>
-    <button id="tabHistory" class="secondary" type="button">История</button>
-  </nav>
+<section id="home" class="screen active">
+ <div class="card hero"><h2>Привет! Что добавим?</h2><p class="sub">Выбирай удобный способ — по фотографии, из каталога или вручную.</p>
+ <div class="grid" style="margin-top:14px">
+  <button class="bigbtn" onclick="go('scanner')"><span class="ico">📷</span><span>Фото блюда<small>ИИ-оценка КБЖУ</small></span></button>
+  <button class="bigbtn" onclick="go('catalog')"><span class="ico">🔎</span><span>Найти продукт<small id="catalogCountHint">Большой каталог</small></span></button>
+  <button class="bigbtn" onclick="go('custom')"><span class="ico">➕</span><span>Свой продукт<small>Добавить вручную</small></span></button>
+  <button class="bigbtn" onclick="go('favorites')"><span class="ico">⭐</span><span>Избранное<small>Часто используемое</small></span></button>
+ </div></div>
+ <div class="card"><div class="row between"><h2>Разделы</h2><span class="pill">Быстрый доступ</span></div>
+ <div class="grid">
+  <button class="bigbtn" onclick="go('meals')"><span class="ico">🍽️</span><span>Приёмы пищи<small>Завтрак, обед, ужин</small></span></button>
+  <button class="bigbtn" onclick="go('history')"><span class="ico">🗓️</span><span>История<small>Прошлые записи</small></span></button>
+  <button class="bigbtn" onclick="go('ideas')"><span class="ico">💡</span><span>Идеи блюд<small>Вдохновение</small></span></button>
+  <button class="bigbtn" onclick="go('profile')"><span class="ico">⚙️</span><span>Настройки<small>Профиль и ИИ-сервер</small></span></button>
+ </div></div>
+ <div class="card"><h2>Недавнее</h2><div id="recent" class="empty">Пока записей нет.</div></div>
+ <div class="note">FoodLens помогает вести нейтральный дневник и узнавать о составе еды. Он не ставит цели по весу и не назначает нормы питания.</div>
+</section>
 
-  <section id="addView">
-    <div class="card tint">
-      <h2>Добавить по фото 📷</h2>
-      <p>Выбери фотографию блюда. В этой первой версии фото можно прикрепить и посмотреть; автоматическое AI-распознавание подключим отдельным этапом.</p>
-      <label for="photoInput">Фотография блюда</label>
-      <input id="photoInput" type="file" accept="image/*" capture="environment">
-      <img id="photoPreview" class="photo" alt="Предпросмотр блюда">
-    </div>
+<section id="catalog" class="screen"><div class="card"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">🔎 Каталог продуктов</h2><span class="pill" id="foundCount">0</span></div><input id="search" placeholder="Поиск: яблоко, гречка, лосось…"><div class="chips" id="cats" style="margin-top:9px"></div><div class="muted" style="margin-bottom:6px">Примерные значения указаны на 100 г продукта.</div><div id="products"></div></div></section>
 
-    <div class="card">
-      <h2>Добавить продукт вручную ✍️</h2>
-      <p>Выбери продукт и введи примерную массу. Значения справочные, на 100 г.</p>
-      <label for="product">Продукт</label>
-      <select id="product"></select>
-      <div class="row">
-        <div><label for="grams">Количество, граммы</label><input id="grams" type="number" inputmode="decimal" min="1" max="3000" value="100"></div>
-        <div><label for="mealType">Приём пищи</label><select id="mealType"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></div>
-      </div>
-      <div class="result" aria-live="polite">
-        <div class="small">ПРИМЕРНАЯ ПИЩЕВАЯ ЦЕННОСТЬ</div>
-        <div class="big" id="kcal">89 ккал</div>
-        <div class="small" id="productSummary">Банан · 100 г</div>
-        <div class="macro">
-          <div><b id="protein">1.1 г</b>Белки</div>
-          <div><b id="fat">0.3 г</b>Жиры</div>
-          <div><b id="carbs">22.8 г</b>Углеводы</div>
-        </div>
-      </div>
-      <button id="saveBtn" style="width:100%;margin-top:14px" type="button">Сохранить продукт</button>
-    </div>
-    <p class="note">FoodLens — инструмент знакомства с продуктами. Оценки приблизительные и не предназначены для постановки ограничений в питании.</p>
-  </section>
+<section id="custom" class="screen"><div class="card"><h2>➕ Мой продукт</h2><label>Название</label><input id="customName" placeholder="Например, домашний суп"><label>Категория</label><select id="customCat"><option>Другое</option><option>Фрукты и ягоды</option><option>Овощи и зелень</option><option>Крупы и хлеб</option><option>Молочные продукты</option><option>Мясо и птица</option><option>Рыба и морепродукты</option><option>Яйца и бобовые</option><option>Орехи, масла и соусы</option><option>Готовые блюда</option><option>Напитки и сладости</option></select><div class="grid4"><label>Ккал / 100 г<input id="customKcal" type="number" inputmode="decimal" placeholder="Напр. 120"></label><label>Белки (г)<input id="customP" type="number" inputmode="decimal" placeholder="Напр. 8"></label><label>Жиры (г)<input id="customF" type="number" inputmode="decimal" placeholder="Напр. 4"></label><label>Углеводы (г)<input id="customC" type="number" inputmode="decimal" placeholder="Напр. 14"></label></div><label>Заметка или состав (необязательно)</label><textarea id="customNote" rows="3" placeholder="Можно записать ингредиенты"></textarea><button style="margin-top:12px" onclick="addCustom()">Сохранить продукт</button></div></section>
 
-  <section id="historyView" class="hidden">
-    <div class="card">
-      <h2>Моя история 🌷</h2>
-      <p>Записи сохраняются в памяти этого браузера на устройстве.</p>
-      <div id="historyList"></div>
-      <button id="clearBtn" class="secondary" type="button" style="width:100%;margin-top:12px">Очистить историю</button>
-    </div>
-  </section>
-</main>
+<section id="scanner" class="screen"><div class="card"><h2>📷 Фото блюда</h2><p class="sub">Сделай фото или выбери из галереи — ИИ оценит блюдо и примерное КБЖУ.</p><input id="photo" type="file" accept="image/*"><img id="preview" class="photo" alt="Предпросмотр"><div id="photoForm" style="display:none"><div class="row" style="margin-top:12px"><button id="analyzeBtn" onclick="analyzePhoto()">✨ Определить калории по фото</button></div><div id="aiStatus" class="muted" style="margin-top:8px"></div><label>Как называется блюдо?</label><input id="photoName" placeholder="Название блюда"><div class="grid4"><label>Порция (г)<input id="photoPortion" type="number" inputmode="decimal" placeholder="250"></label><label>Ккал (порция)<input id="photoKcal" type="number" inputmode="decimal" placeholder="380"></label><label>Белки (г)<input id="photoP" type="number" inputmode="decimal" placeholder="18"></label><label>Жиры (г)<input id="photoF" type="number" inputmode="decimal" placeholder="12"></label><label>Углеводы (г)<input id="photoC" type="number" inputmode="decimal" placeholder="45"></label></div><label>Состав / ингредиенты</label><input id="photoIngredients" placeholder="Ингредиенты, если известны"><p class="note">Оценка по фото всегда примерная: при желании поправь цифры перед сохранением.</p><button style="margin-top:10px" onclick="savePhoto()">Сохранить в дневник</button></div></div></section>
+
+<section id="favorites" class="screen"><div class="card"><h2>⭐ Избранное</h2><div id="favList" class="empty">Добавляй продукты в избранное из каталога.</div></div></section>
+<section id="meals" class="screen"><div class="card"><h2>🍽️ Приёмы пищи</h2><p class="sub">Можно распределять записи по удобным разделам.</p><div class="grid"><button class="bigbtn" onclick="meal='Завтрак';go('catalog')">🌅 Завтрак</button><button class="bigbtn" onclick="meal='Обед';go('catalog')">☀️ Обед</button><button class="bigbtn" onclick="meal='Ужин';go('catalog')">🌙 Ужин</button><button class="bigbtn" onclick="meal='Перекус';go('catalog')">🍎 Перекус</button></div><p class="muted" id="mealHint">Выбери раздел, затем продукт в каталоге.</p></div></section>
+<section id="history" class="screen"><div class="card"><h2>🗓️ История</h2><div id="historyList" class="empty">Пока записей нет.</div></div></section>
+<section id="ideas" class="screen"><div class="card"><h2>💡 Идеи блюд</h2><div class="item"><span>🥣 Овсяная каша с фруктами</span><span class="muted">Завтрак</span></div><div class="item"><span>🥗 Овощной салат с фасолью</span><span class="muted">Обед</span></div><div class="item"><span>🍚 Рис с овощами и яйцом</span><span class="muted">Ужин</span></div><div class="item"><span>🥛 Йогурт с ягодами</span><span class="muted">Перекус</span></div><p class="note">Идеи можно менять под вкусы, доступные продукты и рекомендации специалистов, если они есть.</p></div></section>
+<section id="profile" class="screen"><div class="card"><h2>👤 Профиль</h2><label>Как к тебе обращаться?</label><input id="profileName" placeholder="Имя или ник"><label>Пищевые предпочтения</label><select id="pref"><option>Без особых предпочтений</option><option>Вегетарианское</option><option>Безлактозное</option><option>Безглютеновое</option><option>Другое</option></select><label>Аллергии и непереносимости</label><textarea id="allergies" rows="3" placeholder="Укажи, если есть (необязательно)"></textarea><label>Сервер распознавания фото (Cloudflare Worker URL)</label><input id="workerUrl" type="url" placeholder="https://foodlens-ai.username.workers.dev"><button style="margin-top:12px" onclick="saveProfile()">Сохранить профиль</button></div><div class="note">В этой версии профиль хранится только на этом устройстве. Если указать Worker URL в коде (DEFAULT_WORKER_URL), распознавание по фото будет работать у всех пользователей автоматически.</div></section>
+</main><nav id="nav"><button data-go="home" class="active">⌂<br>Главная</button><button data-go="catalog">⌕<br>Каталог</button><button data-go="scanner">📷<br>Фото</button><button data-go="history">▤<br>История</button><button data-go="profile">☺<br>Профиль</button></nav>
+<script src="products.js"></script>
 <script>
-const foods=[
- {name:"Банан",k:89,p:1.1,f:.3,c:22.8},{name:"Яблоко",k:52,p:.3,f:.2,c:14},
- {name:"Овсяные хлопья, сухие",k:370,p:13.5,f:7,c:60},{name:"Рис, варёный",k:130,p:2.7,f:.3,c:28},
- {name:"Куриная грудка, приготовленная",k:165,p:31,f:3.6,c:0},{name:"Яйцо",k:155,p:13,f:11,c:1.1},
- {name:"Авокадо",k:160,p:2,f:14.7,c:8.5},{name:"Йогурт натуральный",k:63,p:5,f:3.3,c:4.7},
- {name:"Картофель, варёный",k:87,p:1.9,f:.1,c:20},{name:"Клубника",k:32,p:.7,f:.3,c:7.7},
- {name:"Хлеб пшеничный",k:265,p:9,f:3.2,c:49},{name:"Лосось, приготовленный",k:206,p:22,f:12,c:0}
-];
-const $=id=>document.getElementById(id);
-const select=$("product");
-foods.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent=f.name;select.append(o)});
-let history=JSON.parse(localStorage.getItem("foodlens-history")||"[]");
-function values(){const f=foods[+select.value],g=Math.max(0,Number($("grams").value)||0),m=g/100;return {f,g,k:Math.round(f.k*m),p:f.p*m,fa:f.f*m,c:f.c*m}}
-function renderCalc(){const v=values();$("kcal").textContent=v.k+" ккал";$("productSummary").textContent=v.f.name+" · "+v.g+" г";$("protein").textContent=v.p.toFixed(1)+" г";$("fat").textContent=v.fa.toFixed(1)+" г";$("carbs").textContent=v.c.toFixed(1)+" г"}
-select.addEventListener("change",renderCalc);$("grams").addEventListener("input",renderCalc);
-$("saveBtn").addEventListener("click",()=>{const v=values();if(v.g<=0){alert("Укажи количество больше нуля.");return}
- history.unshift({name:v.f.name,grams:v.g,kcal:v.k,protein:v.p.toFixed(1),fat:v.fa.toFixed(1),carbs:v.c.toFixed(1),meal:$("mealType").value,date:new Date().toLocaleString("ru-RU")});
- localStorage.setItem("foodlens-history",JSON.stringify(history));renderHistory();show("history")});
-function renderHistory(){const el=$("historyList");el.innerHTML="";if(!history.length){el.innerHTML='<div class="empty">Пока нет записей.<br>Добавь продукт на вкладке «Добавить».</div>';return}
- history.forEach((r,i)=>{const d=document.createElement("div");d.className="foodrow";const left=document.createElement("div");const title=document.createElement("b");title.textContent=r.name;const meta=document.createElement("div");meta.className="small";meta.textContent=`${r.meal} · ${r.grams} г · ${r.date}`;left.append(title,meta);const right=document.createElement("div");right.style.textAlign="right";const kcal=document.createElement("b");kcal.textContent=r.kcal+" ккал";const del=document.createElement("button");del.className="delete";del.textContent="Удалить";del.addEventListener("click",()=>{history.splice(i,1);localStorage.setItem("foodlens-history",JSON.stringify(history));renderHistory()});right.append(kcal,document.createElement("br"),del);d.append(left,right);el.append(d)})}
-function show(which){const add=which==="add";$("addView").classList.toggle("hidden",!add);$("historyView").classList.toggle("hidden",add);$("tabAdd").className=add?"active":"secondary";$("tabHistory").className=add?"secondary":"active"}
-$("tabAdd").addEventListener("click",()=>show("add"));$("tabHistory").addEventListener("click",()=>{renderHistory();show("history")});
-$("clearBtn").addEventListener("click",()=>{if(confirm("Очистить все записи FoodLens на этом устройстве?")){history=[];localStorage.removeItem("foodlens-history");renderHistory()}});
-$("photoInput").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("photoPreview");img.src=URL.createObjectURL(file);img.style.display="block"});
-renderCalc();renderHistory();
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script>
-</body>
-</html>
+// Вставьте сюда URL вашего Cloudflare Worker (например, 'https://foodlens-ai.xxx.workers.dev'),
+// чтобы распознавание по фото работало у всех пользователей без ручной настройки:
+const DEFAULT_WORKER_URL = '';
+
+const rawCatalog=Array.isArray(window.FOODLENS_CATALOG)?window.FOODLENS_CATALOG:[];
+let meal='';let category='Все';let showLimit=60;let compressedPhoto=null;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtKbju(p){if(p&&p.kcal!=null&&p.kcal!=='')return `~${p.kcal} ккал · Б ${p.p??0} · Ж ${p.f??0} · У ${p.c??0}`;return ''}
+
+function go(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+ if(id==='catalog')renderProducts();
+ if(id==='favorites')renderFav();
+ if(id==='history')renderHistory();
+ if(id==='home')renderRecent();
+ if(id==='meals')document.getElementById('mealHint').textContent=meal?'Выбран раздел: '+meal:'Выбери раздел, затем продукт в каталоге.';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+const categories=['Все','Фрукты и ягоды','Овощи и зелень','Крупы и хлеб','Молочные продукты','Мясо и птица','Рыба и морепродукты','Яйца и бобовые','Орехи, масла и соусы','Готовые блюда','Напитки и сладости','Другое'];
+
+function allProducts(){
+ const base=rawCatalog.map(([name,cat,kcal,p,f,c])=>({name,cat,kcal,p,f,c}));
+ const custom=read('customProducts').map(x=>({name:x.name,cat:x.cat||'Другое',kcal:x.kcal,p:x.p,f:x.f,c:x.c,note:x.note}));
+ return [...custom,...base];
+}
+
+function findProductByName(name){return allProducts().find(p=>p.name===name)}
+
+function renderProducts(){
+ document.getElementById('cats').innerHTML=categories.map(c=>`<button class="${c===category?'selected':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+ document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;showLimit=60;renderProducts();});
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const favs=new Set(read('favorites'));
+ const list=allProducts().filter(p=>(category==='Все'||p.cat===category)&&(!q||p.name.toLowerCase().includes(q)));
+ document.getElementById('foundCount').textContent=list.length+' шт.';
+ const slice=q||category!=='Все'?list:list.slice(0,showLimit);
+ let html=slice.map(p=>{
+  const k=fmtKbju(p);
+  const star=favs.has(p.name)?'★':'☆';
+  return `<div class="item"><div><strong>${esc(p.name)}</strong><div class="muted">${esc(p.cat)}</div>${k?`<div class="kbju">${esc(k)}</div>`:''}${p.note?`<div class="muted">${esc(p.note)}</div>`:''}</div><div class="row"><button class="secondary fav-btn" data-name="${esc(p.name)}">${star}</button><button class="add-btn" data-name="${esc(p.name)}">Добавить</button></div></div>`;
+ }).join('');
+ if(!html)html='<div class="empty">Ничего не найдено.</div>';
+ else if(slice.length<list.length)html+=`<button class="soft more-btn" id="showMoreBtn">Показать ещё (${list.length-slice.length})</button>`;
+ const box=document.getElementById('products');
+ box.innerHTML=html;
+ box.querySelectorAll('.fav-btn').forEach(b=>b.onclick=()=>toggleFav(b.dataset.name));
+ box.querySelectorAll('.add-btn').forEach(b=>b.onclick=()=>addEntry(b.dataset.name));
+ const more=document.getElementById('showMoreBtn');
+ if(more)more.onclick=()=>{showLimit+=100;renderProducts();};
+}
+document.getElementById('search').addEventListener('input',renderProducts);
+
+function addEntry(name){
+ const p=findProductByName(name);
+ const a=read('entries');
+ a.unshift({name,meal:meal||'Без раздела',kbju:fmtKbju(p),date:new Date().toLocaleString('ru-RU')});
+ write('entries',a);meal='';renderProducts();alert('Добавлено в дневник');
+}
+
+function toggleFav(name){
+ let a=read('favorites');
+ a=a.includes(name)?a.filter(x=>x!==name):[...a,name];
+ write('favorites',a);
+ renderProducts();
+}
+
+function renderFav(){
+ const a=read('favorites');
+ const box=document.getElementById('favList');
+ if(!a.length){box.innerHTML='<div class="empty">Добавляй продукты в избранное из каталога.</div>';return;}
+ box.innerHTML=a.map(n=>{
+  const k=fmtKbju(findProductByName(n));
+  return `<div class="item"><div><strong>${esc(n)}</strong>${k?`<div class="kbju">${esc(k)}</div>`:''}</div><button class="add-fav-btn" data-name="${esc(n)}">Добавить</button></div>`;
+ }).join('');
+ box.querySelectorAll('.add-fav-btn').forEach(b=>b.onclick=()=>addEntry(b.dataset.name));
+}
+
+function addCustom(){
+ const n=document.getElementById('customName').value.trim();
+ if(!n)return alert('Введи название');
+ const kcal=document.getElementById('customKcal').value.trim();
+ const p=document.getElementById('customP').value.trim();
+ const f=document.getElementById('customF').value.trim();
+ const c=document.getElementById('customC').value.trim();
+ const a=read('customProducts');
+ a.push({name:n,cat:document.getElementById('customCat').value,kcal:kcal===''?null:Number(kcal),p:p===''?0:Number(p),f:f===''?0:Number(f),c:c===''?0:Number(c),note:document.getElementById('customNote').value.trim()});
+ write('customProducts',a);
+ ['customName','customKcal','customP','customF','customC','customNote'].forEach(id=>document.getElementById(id).value='');
+ alert('Свой продукт сохранён');go('catalog');
+}
+
+function compressImage(file,maxSide=1024,quality=0.82){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  const url=URL.createObjectURL(file);
+  img.onload=()=>{
+   let w=img.width,h=img.height;
+   if(w>maxSide||h>maxSide){const r=Math.min(maxSide/w,maxSide/h);w=Math.round(w*r);h=Math.round(h*r);}
+   const canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   canvas.getContext('2d').drawImage(img,0,0,w,h);
+   URL.revokeObjectURL(url);
+   const dataUrl=canvas.toDataURL('image/jpeg',quality);
+   resolve({base64:dataUrl.split(',')[1],mimeType:'image/jpeg',previewUrl:dataUrl});
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось прочитать фото'));};
+  img.src=url;
+ });
+}
+
+document.getElementById('photo').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ document.getElementById('aiStatus').textContent='';
+ try{
+  compressedPhoto=await compressImage(f);
+  document.getElementById('preview').src=compressedPhoto.previewUrl;
+  document.getElementById('preview').style.display='block';
+  document.getElementById('photoForm').style.display='block';
+ }catch(err){alert(err.message);}
+};
+
+function getWorkerUrl(){
+ const p=read('profile');
+ return (p.workerUrl||DEFAULT_WORKER_URL||'').trim();
+}
+
+async function analyzePhoto(){
+ const url=getWorkerUrl();
+ if(!url){alert('Сначала укажи URL Cloudflare Worker в разделе Профиль (или в DEFAULT_WORKER_URL в index.html).');go('profile');return;}
+ if(!compressedPhoto){alert('Сначала выбери фото');return;}
+ const btn=document.getElementById('analyzeBtn');
+ const status=document.getElementById('aiStatus');
+ btn.disabled=true;status.textContent='Анализирую фото…';
+ try{
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:compressedPhoto.base64,mimeType:compressedPhoto.mimeType})});
+  const data=await res.json();
+  if(!res.ok||data.error)throw new Error(data.error||'Ошибка сервера');
+  if(data.name)document.getElementById('photoName').value=data.name;
+  if(data.portion_g!=null)document.getElementById('photoPortion').value=data.portion_g;
+  if(data.kcal!=null)document.getElementById('photoKcal').value=data.kcal;
+  if(data.protein!=null)document.getElementById('photoP').value=data.protein;
+  if(data.fat!=null)document.getElementById('photoF').value=data.fat;
+  if(data.carbs!=null)document.getElementById('photoC').value=data.carbs;
+  if(data.ingredients)document.getElementById('photoIngredients').value=data.ingredients;
+  status.textContent=data.note?('Готово: '+data.note):'Готово! Проверь цифры и нажми «Сохранить в дневник».';
+ }catch(err){
+  status.textContent='Ошибка: '+err.message;
+ }finally{btn.disabled=false;}
+}
+
+function savePhoto(){
+ const n=document.getElementById('photoName').value.trim();
+ if(!n)return alert('Введи название блюда');
+ const kcal=document.getElementById('photoKcal').value.trim();
+ const p=document.getElementById('photoP').value.trim();
+ const f=document.getElementById('photoF').value.trim();
+ const c=document.getElementById('photoC').value.trim();
+ const portion=document.getElementById('photoPortion').value.trim();
+ const kbju=kcal!==''?`~${kcal} ккал${portion?` (${portion} г)`:''} · Б ${p||0} · Ж ${f||0} · У ${c||0}`:'';
+ const a=read('entries');
+ a.unshift({name:n,meal:'Фото · ИИ',kbju,notes:document.getElementById('photoIngredients').value.trim(),date:new Date().toLocaleString('ru-RU')});
+ write('entries',a);
+ ['photoName','photoPortion','photoKcal','photoP','photoF','photoC','photoIngredients','photo'].forEach(id=>document.getElementById(id).value='');
+ compressedPhoto=null;
+ document.getElementById('aiStatus').textContent='';
+ document.getElementById('preview').style.display='none';
+ document.getElementById('photoForm').style.display='none';
+ go('history');
+}
+
+function renderHistory(){
+ const a=read('entries');
+ document.getElementById('historyList').innerHTML=a.length?a.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.meal)} · ${esc(x.date)}</div>${x.kbju?`<div class="kbju">${esc(x.kbju)}</div>`:''}${x.notes?`<div class="muted">${esc(x.notes)}</div>`:''}</div></div>`).join(''):'<div class="empty">Пока записей нет.</div>';
+}
+
+function renderRecent(){
+ const a=read('entries').slice(0,4);
+ document.getElementById('recent').innerHTML=a.length?a.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong>${x.kbju?`<div class="kbju">${esc(x.kbju)}</div>`:''}</div><span class="muted">${esc(x.meal)}</span></div>`).join(''):'<div class="empty">Пока записей нет.</div>';
+}
+
+function saveProfile(){
+ write('profile',{
+  name:document.getElementById('profileName').value,
+  pref:document.getElementById('pref').value,
+  allergies:document.getElementById('allergies').value,
+  workerUrl:document.getElementById('workerUrl').value.trim()
+ });
+ alert('Профиль сохранён на этом устройстве');
+}
+
+const p=read('profile');
+if(p.name)document.getElementById('profileName').value=p.name;
+if(p.pref)document.getElementById('pref').value=p.pref;
+if(p.allergies)document.getElementById('allergies').value=p.allergies;
+if(p.workerUrl)document.getElementById('workerUrl').value=p.workerUrl;
+document.getElementById('catalogCountHint').textContent=rawCatalog.length+'+ продуктов и КБЖУ';
+renderRecent();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
