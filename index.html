@@ -478,13 +478,14 @@ function clearChat(){write('chatMessages',[]);renderChat();}
 function fillChat(txt){const i=document.getElementById('chatInput');i.value=txt;i.focus();}
 function askPreset(txt){document.getElementById('chatInput').value=txt;sendChat();}
 function processAiFoodTags(reply){
- const m=String(reply||'').match(/\[\[ADD_FOOD:([\s\S]*?)\]\]/);
+ const m=String(reply||'').match(/\[{2}ADD_FOOD:(\[[\s\S]*?\]|\{[\s\S]*?\})\]{2}/);
  if(!m)return{clean:reply,added:[]};
  const clean=reply.replace(m[0],'').trim();
  let added=[];
  try{
-  const items=JSON.parse(m[1]);
-  if(Array.isArray(items)&&items.length){
+  const parsed=JSON.parse(m[1]);
+  const items=Array.isArray(parsed)?parsed:[parsed];
+  if(items.length){
    const a=read('entries');
    items.forEach(it=>{
     if(!it||!it.name)return;
