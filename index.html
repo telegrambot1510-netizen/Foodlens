@@ -41,6 +41,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px
 .msg.user{align-self:flex-end;background:var(--deep);color:#fff;border-bottom-right-radius:4px}
 .msg.ai{align-self:flex-start;background:#eef6f1;color:var(--ink);border-bottom-left-radius:4px}
 .chat-prompts{display:flex;gap:6px;overflow:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}.chat-prompts button{white-space:nowrap;font-size:12px;padding:7px 11px;background:#fff;border:1px solid var(--line)}
+.chat-img-prev{display:none;align-items:center;gap:8px;margin-top:6px;background:#eef6f1;padding:6px 10px;border-radius:12px}.chat-img-prev img{width:44px;height:44px;object-fit:cover;border-radius:8px}.msg img{max-width:100%;max-height:180px;border-radius:10px;display:block;margin-bottom:6px}
 
 /* Модалка порции */
 .modal{position:fixed;inset:0;background:#10221a66;display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}.modal.open{display:flex}
@@ -109,14 +110,22 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px
   <div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🤖 ИИ-ассистент</h2><button class="secondary" style="padding:6px 10px;font-size:12px" onclick="clearChat()">Очистить</button></div>
   <div class="muted" style="margin-bottom:8px">Видит твой дневник, цель по калориям и профиль.</div>
   <div class="chat-prompts">
+   <button onclick="fillChat('Запиши на обед: ')">✍️ Записать блюдо</button>
    <button onclick="askPreset('Что мне лучше съесть сегодня на следующий приём пищи?')">🍽️ Что съесть?</button>
    <button onclick="askPreset('Посмотри мои записи: что я ем не так и чего не хватает?')">🔍 Что не так?</button>
    <button onclick="askPreset('Как мне добрать белок сегодня без лишних калорий?')">💪 Добрать белок</button>
    <button onclick="askPreset('Подведи короткий итог моего питания за последние дни.')">📊 Разбор дней</button>
   </div>
   <div class="chat-box" id="chatBox"></div>
+  <div id="chatImgPrev" class="chat-img-prev">
+   <img id="chatImgThumb" alt="Фото">
+   <span class="muted" style="flex:1">Фото прикреплено</span>
+   <button class="secondary" style="padding:5px 9px;font-size:12px" onclick="clearChatPhoto()">✕</button>
+  </div>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap">
-   <input id="chatInput" placeholder="Спроси о еде или рационе…" onkeydown="if(event.key==='Enter')sendChat()">
+   <input id="chatPhotoInput" type="file" accept="image/*" style="display:none">
+   <button class="secondary" style="padding:11px 12px" onclick="document.getElementById('chatPhotoInput').click()" title="Прикрепить фото">📷</button>
+   <input id="chatInput" placeholder="Спроси о еде или прикрепи фото…" onkeydown="if(event.key==='Enter')sendChat()">
    <button id="chatSendBtn" onclick="sendChat()">Отправить</button>
   </div>
  </div>
@@ -169,7 +178,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:13px
 <script>
 const DEFAULT_WORKER_URL = 'https://foodlens-ai.telegrambot1510.workers.dev';
 const rawCatalog=Array.isArray(window.FOODLENS_CATALOG)?window.FOODLENS_CATALOG:[];
-let meal='';let category='Все';let showLimit=60;let compressedPhoto=null;let weekOffset=0;let reportTab='cal';let pendingProd=null;
+let meal='';let category='Все';let showLimit=60;let compressedPhoto=null;let chatPhoto=null;let weekOffset=0;let reportTab='cal';let pendingProd=null;
 
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?(k==='profile'?{}:[]):v}catch{return k==='profile'?{}:[]}};
 const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -450,23 +459,64 @@ function buildDiarySummary(){
  const recent=all.slice(0,20).map(x=>`- ${x.name} (${x.mealGroup}, ${Math.round(x.kcal)} ккал, Б ${round1(x.p)} Ж ${round1(x.f)} У ${round1(x.c)}, ${x.date||''})`).join('\n');
  return `Имя: ${p.name||'не указано'}\nЦель: ${goal} ккал/день\nПредпочтения: ${p.pref||'нет'}\nАллергии: ${p.allergies||'нет'}\nСегодня набрано: ${Math.round(tot.kcal)} ккал (Б ${round1(tot.p)} г, Ж ${round1(tot.f)} г, У ${round1(tot.c)} г)\nПоследние записи:\n${recent||'пока пусто'}`;
 }
+function clearChatPhoto(){chatPhoto=null;document.getElementById('chatPhotoInput').value='';document.getElementById('chatImgPrev').style.display='none';}
+document.getElementById('chatPhotoInput').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  chatPhoto=await compressImage(f,800,0.75);
+  document.getElementById('chatImgThumb').src=chatPhoto.previewUrl;
+  document.getElementById('chatImgPrev').style.display='flex';
+ }catch(err){alert(err.message);}
+};
 function renderChat(){
  const msgs=read('chatMessages');const box=document.getElementById('chatBox');
- if(!msgs.length){box.innerHTML='<div class="msg ai">Привет! Я вижу твой дневник и цель калорий. Спроси, что съесть дальше или что можно улучшить в рационе.</div>';return;}
- box.innerHTML=msgs.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${esc(m.text)}</div>`).join('');
+ if(!msgs.length){box.innerHTML='<div class="msg ai">Привет! Я вижу твой дневник и цель калорий. Можешь спросить про рацион, попросить записать блюдо или прислать фото еды через 📷.</div>';return;}
+ box.innerHTML=msgs.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${m.hasPhoto?'<div style="font-size:12px;opacity:.85;margin-bottom:4px">📷 Фото прикреплено</div>':''}${esc(m.text)}</div>`).join('');
  box.scrollTop=box.scrollHeight;
 }
 function clearChat(){write('chatMessages',[]);renderChat();}
+function fillChat(txt){const i=document.getElementById('chatInput');i.value=txt;i.focus();}
 function askPreset(txt){document.getElementById('chatInput').value=txt;sendChat();}
+function processAiFoodTags(reply){
+ const m=String(reply||'').match(/\[\[ADD_FOOD:([\s\S]*?)\]\]/);
+ if(!m)return{clean:reply,added:[]};
+ const clean=reply.replace(m[0],'').trim();
+ let added=[];
+ try{
+  const items=JSON.parse(m[1]);
+  if(Array.isArray(items)&&items.length){
+   const a=read('entries');
+   items.forEach(it=>{
+    if(!it||!it.name)return;
+    const g=it.grams!=null?Number(it.grams):null;
+    const kcal=Math.round(Number(it.kcal)||0);
+    const p=round1(it.p||0),f=round1(it.f||0),c=round1(it.c||0);
+    const mealName=['Завтрак','Обед','Ужин','Перекус'].includes(it.meal)?it.meal:'Перекус';
+    const kbju=`~${kcal} ккал${g?` (${g} г)`:''} · Б ${p} · Ж ${f} · У ${c}`;
+    a.unshift({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),name:it.name,meal:mealName,grams:g,kcal,p,f,c,kbju,ts:Date.now(),date:new Date().toLocaleString('ru-RU')});
+    added.push(`${it.name} (${kcal} ккал)`);
+   });
+   write('entries',a);renderHome();
+  }
+ }catch(e){}
+ return{clean,added};
+}
 async function sendChat(){
- const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt)return;
+ const inp=document.getElementById('chatInput');let txt=inp.value.trim();
+ if(!txt&&!chatPhoto)return;
+ if(!txt&&chatPhoto)txt='Посмотри на фото: что это за блюдо и сколько в нём примерно калорий и БЖУ?';
  const url=getWorkerUrl();if(!url)return alert('Укажи Worker URL в Профиле.');
- const msgs=read('chatMessages');msgs.push({role:'user',text:txt});write('chatMessages',msgs);inp.value='';renderChat();
+ const photoToSend=chatPhoto;clearChatPhoto();
+ const msgs=read('chatMessages');msgs.push({role:'user',text:txt,hasPhoto:!!photoToSend});write('chatMessages',msgs);inp.value='';renderChat();
  const btn=document.getElementById('chatSendBtn');btn.disabled=true;btn.textContent='…';
  try{
-  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'chat',messages:msgs,diarySummary:buildDiarySummary()})});
+  const payload={mode:'chat',messages:msgs,diarySummary:buildDiarySummary()};
+  if(photoToSend){payload.imageBase64=photoToSend.base64;payload.mimeType=photoToSend.mimeType;}
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const data=await res.json();if(!res.ok||data.error)throw new Error(data.error||'Ошибка сервера (обнови worker.js в Cloudflare)');
-  msgs.push({role:'assistant',text:data.reply});write('chatMessages',msgs);renderChat();
+  const {clean,added}=processAiFoodTags(data.reply);
+  const finalText=added.length?`${clean}\n\n✅ Добавлено в дневник: ${added.join(', ')}`:clean;
+  msgs.push({role:'assistant',text:finalText});write('chatMessages',msgs);renderChat();
  }catch(err){
   msgs.push({role:'assistant',text:'Ошибка: '+err.message});write('chatMessages',msgs);renderChat();
  }finally{btn.disabled=false;btn.textContent='Отправить';}
